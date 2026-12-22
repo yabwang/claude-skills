@@ -29,6 +29,24 @@
 - 知识库路径：`--wiki <path>` > 环境变量 `LLM_WIKI_PATH` > 自动探测 `~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`
 - 辅助脚本：`skills/update-ai-blog/scripts/fetch-news.py`，读取 `<wiki>/log.md` 与 `<wiki>/wiki/topics/` 窗口期内的线索（`--days`、`--since`、`--topic`、`--json`）
 
+### blog-kit
+
+博客仓库（wang-blogs）的辅助命令与技能：
+
+- `/yabwang-skills:blog-kit:blog-lint` - 检查 `docs/ai` 文章是否符合 `CLAUDE.md` 的「AI 文章发布规则」
+- `/yabwang-skills:blog-kit:publish-from-wiki` - 从 llm-wiki 主题笔记生成或刷新博客 AI 文章（`--update <path>` 刷新旧文、`--draft` 只写文件、`--slug` 指定文件名、`--wiki` 指定知识库）；素材检索脚本 `skills/publish-from-wiki/scripts/find_wiki_material.py`
+
+使用方式（在 wang-blogs 仓库根目录）：
+
+```bash
+python3 plugins/blog-kit/scripts/blog_lint.py              # 检查相对 HEAD 有变更的 docs/ai 文章
+python3 plugins/blog-kit/scripts/blog_lint.py --all        # 检查全部文章
+python3 plugins/blog-kit/scripts/blog_lint.py --all --strict
+python3 plugins/blog-kit/scripts/blog_lint.py --json
+```
+
+默认新文章做完整检查（frontmatter、结构、去 AI 化文风、wikilink / 个人知识库引用 / 本地路径、JSON 注释、侧边栏与 `docs/ai/index.md` 登记）；存量旧文只检查新增行的禁用项。可用 `--deny` 或环境变量 `BLOG_LINT_DENY` 追加内部禁用词。
+
 ## 目录结构
 
 ```

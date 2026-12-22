@@ -15,6 +15,15 @@
       },
       "source": "./plugins/blog-updater",
       "category": "productivity"
+    },
+    {
+      "name": "blog-kit",
+      "description": "博客仓库（wang-blogs）的辅助命令：AI 文章规则检查、从知识库发布文章等",
+      "author": {
+        "name": "yabwang"
+      },
+      "source": "./plugins/blog-kit",
+      "category": "productivity"
     }
   ]
 }
