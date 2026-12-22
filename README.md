@@ -35,6 +35,7 @@
 
 - `/yabwang-skills:blog-kit:blog-lint` - 检查 `docs/ai` 文章是否符合 `CLAUDE.md` 的「AI 文章发布规则」
 - `/yabwang-skills:blog-kit:publish-from-wiki` - 从 llm-wiki 主题笔记生成或刷新博客 AI 文章（`--update <path>` 刷新旧文、`--draft` 只写文件、`--slug` 指定文件名、`--wiki` 指定知识库）；素材检索脚本 `skills/publish-from-wiki/scripts/find_wiki_material.py`
+- `/yabwang-skills:blog-kit:blog-kb-map` - 生成博客与知识库映射报告（已映射总览、待刷新、未映射博客的候选笔记、未发布为博客的 wiki topics、映射告警）；脚本 `scripts/kb_map.py`，映射关系以 `<wiki>/projects/Blog/kb-blog-map.json` 为准，`--write` 写入 `<wiki>/projects/Blog/博客知识库映射.md`
 
 使用方式（在 wang-blogs 仓库根目录）：
 
@@ -46,6 +47,16 @@ python3 plugins/blog-kit/scripts/blog_lint.py --json
 ```
 
 默认新文章做完整检查（frontmatter、结构、去 AI 化文风、wikilink / 个人知识库引用 / 本地路径、JSON 注释、侧边栏与 `docs/ai/index.md` 登记）；存量旧文只检查新增行的禁用项。可用 `--deny` 或环境变量 `BLOG_LINT_DENY` 追加内部禁用词。
+
+映射报告用法（同样在 wang-blogs 仓库根目录）：
+
+```bash
+python3 plugins/blog-kit/scripts/kb_map.py                  # 输出 Markdown 报告
+python3 plugins/blog-kit/scripts/kb_map.py --write          # 写入 <wiki>/projects/Blog/博客知识库映射.md
+python3 plugins/blog-kit/scripts/kb_map.py --json --top 30
+```
+
+映射文件 `kb-blog-map.json` 结构为 `{"updated": "YYYY-MM-DD", "mappings": [{"blog": "docs/ai/xxx.md", "wiki": ["NoteStem"]}]}`；报告中的候选匹配仅供确认，确认后手工写入映射文件。
 
 ## 目录结构
 

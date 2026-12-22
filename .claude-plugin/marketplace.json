@@ -18,7 +18,7 @@
     },
     {
       "name": "blog-kit",
-      "description": "博客仓库（wang-blogs）的辅助命令：AI 文章规则检查、从知识库发布文章等",
+      "description": "博客仓库（wang-blogs）的辅助命令：AI 文章规则检查、从知识库发布文章、博客与知识库映射报告等",
       "author": {
         "name": "yabwang"
       },
