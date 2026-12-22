@@ -41,6 +41,7 @@ WIKI_CANDIDATES = [
     Path.home() / "Documents" / "Obsidian" / "wiki-kb",
     Path.home() / "Documents" / "Obsidian",
 ]
+OBSIDIAN_REGISTRY = Path.home() / "Library" / "Application Support" / "obsidian" / "obsidian.json"
 NOTE_DIRS = ("topics", "concepts", "entities", "sources")
 NAV_TOPICS = {"AI-Knowledge-Map", "Technical-Solutions-Index", "Agent-Development-Overview"}
 
@@ -64,7 +65,30 @@ STOP_ZH_BIGRAMS = {
 
 
 def is_wiki(path: Path) -> bool:
-    return (path / "log.md").is_file() or (path / "wiki").is_dir()
+    return (path / "wiki").is_dir() or (path / "log.md").is_file()
+
+
+def obsidian_vaults() -> List[Path]:
+    try:
+        data = json.loads(OBSIDIAN_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    vaults = []
+    for info in data.get("vaults", {}).values():
+        if not isinstance(info, dict) or not info.get("path"):
+            continue
+        path = Path(info["path"]).expanduser()
+        vaults.append((0 if info.get("open") else 1, path))
+    vaults.sort(key=lambda item: item[0])
+    return [path for _, path in vaults]
+
+
+def cwd_vault() -> Optional[Path]:
+    current = Path.cwd().resolve()
+    for candidate in [current, *current.parents]:
+        if (candidate / "wiki").is_dir() and (candidate / ".obsidian").exists():
+            return candidate
+    return None
 
 
 def resolve_wiki(arg_value: Optional[str]) -> Optional[Path]:
@@ -75,6 +99,12 @@ def resolve_wiki(arg_value: Optional[str]) -> Optional[Path]:
     if env_value:
         path = Path(env_value).expanduser()
         return path if is_wiki(path) else None
+    found = cwd_vault()
+    if found:
+        return found
+    for path in obsidian_vaults():
+        if is_wiki(path):
+            return path
     for path in WIKI_CANDIDATES:
         if is_wiki(path):
             return path
@@ -282,7 +312,7 @@ def suggest_candidates(
 def load_map(map_path: Path) -> Tuple[List[Dict[str, object]], List[str]]:
     warnings: List[str] = []
     if not map_path.is_file():
-        warnings.append(f"映射文件尚未创建：{map_path}")
+        warnings.append(f"映射文件尚未创建：{map_path.name}")
         return [], warnings
     try:
         data = json.loads(map_path.read_text(encoding="utf-8"))
@@ -431,8 +461,6 @@ def render_markdown(report: Dict[str, object]) -> str:
     lines.append("> 由 blog-kit 的 `kb_map.py` 生成。映射关系以同目录 `kb-blog-map.json` 为准，请编辑该文件后重新生成。")
     lines.append("")
     lines.append(f"- 生成日期：{datetime.now().strftime('%Y-%m-%d')}")
-    lines.append(f"- 博客：`{report['blog_root']}`")
-    lines.append(f"- 知识库：`{report['wiki_root']}`")
     lines.append(
         f"- 覆盖：博客 {c['mapped_blogs']}/{c['blogs']} 篇已映射；知识库 {c['wiki_notes']} 篇笔记中 {c['mapped_stems']} 篇被博客引用；"
         f"待刷新 {c['stale']} 篇；告警 {c['warnings']} 条"

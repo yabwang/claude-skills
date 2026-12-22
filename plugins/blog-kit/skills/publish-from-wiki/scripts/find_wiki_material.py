@@ -28,6 +28,7 @@ WIKI_CANDIDATES = [
     Path.home() / "Documents" / "Obsidian" / "wiki-kb",
     Path.home() / "Documents" / "Obsidian",
 ]
+OBSIDIAN_REGISTRY = Path.home() / "Library" / "Application Support" / "obsidian" / "obsidian.json"
 
 DATE_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-?")
 WIKILINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]")
@@ -35,7 +36,30 @@ DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})$")
 
 
 def is_wiki(path: Path) -> bool:
-    return (path / "log.md").is_file() or (path / "wiki").is_dir()
+    return (path / "wiki").is_dir() or (path / "log.md").is_file()
+
+
+def obsidian_vaults() -> List[Path]:
+    try:
+        data = json.loads(OBSIDIAN_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    vaults = []
+    for info in data.get("vaults", {}).values():
+        if not isinstance(info, dict) or not info.get("path"):
+            continue
+        path = Path(info["path"]).expanduser()
+        vaults.append((0 if info.get("open") else 1, path))
+    vaults.sort(key=lambda item: item[0])
+    return [path for _, path in vaults]
+
+
+def cwd_vault() -> Optional[Path]:
+    current = Path.cwd().resolve()
+    for candidate in [current, *current.parents]:
+        if (candidate / "wiki").is_dir() and (candidate / ".obsidian").exists():
+            return candidate
+    return None
 
 
 def resolve_wiki(arg_value: Optional[str]) -> Optional[Path]:
@@ -46,6 +70,12 @@ def resolve_wiki(arg_value: Optional[str]) -> Optional[Path]:
     if env_value:
         path = Path(env_value).expanduser()
         return path if is_wiki(path) else None
+    found = cwd_vault()
+    if found:
+        return found
+    for path in obsidian_vaults():
+        if is_wiki(path):
+            return path
     for path in WIKI_CANDIDATES:
         if is_wiki(path):
             return path

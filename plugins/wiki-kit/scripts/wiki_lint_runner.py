@@ -1,48 +1,26 @@
 #!/usr/bin/env python3
 """wiki_lint_runner.py — 运行 llm-wiki 的 wiki_lint.py 与 build_index.py --check。
 
-知识库路径优先级：--wiki 参数 > 环境变量 LLM_WIKI_PATH > 约定候选路径。
+知识库路径解析见 wiki_common.resolve_wiki（--wiki > LLM_WIKI_PATH > 当前目录
+向上查找 > Obsidian vault 注册表 > 候选目录）。
 只读检查，不修改知识库文件。
 
 用法：
   python3 wiki_lint_runner.py
   python3 wiki_lint_runner.py --top 10
-  python3 wiki_lint_runner.py --wiki ~/IdeaProjects/llm-wiki
+  python3 wiki_lint_runner.py --wiki ~/path/to/llm-wiki
 
 退出码：0 成功；2 未找到知识库或无可执行脚本。
 """
 from __future__ import annotations
 
 import argparse
-import os
 import subprocess
 import sys
 from pathlib import Path
 from typing import List, Optional
 
-WIKI_CANDIDATES = [
-    Path.home() / "IdeaProjects" / "llm-wiki",
-    Path.home() / "Documents" / "Obsidian" / "wiki-kb",
-    Path.home() / "Documents" / "Obsidian",
-]
-
-
-def is_wiki(path: Path) -> bool:
-    return (path / "wiki").is_dir()
-
-
-def resolve_wiki(arg_value: Optional[str]) -> Optional[Path]:
-    if arg_value:
-        path = Path(arg_value).expanduser()
-        return path if is_wiki(path) else None
-    env_value = os.environ.get("LLM_WIKI_PATH")
-    if env_value:
-        path = Path(env_value).expanduser()
-        return path if is_wiki(path) else None
-    for path in WIKI_CANDIDATES:
-        if is_wiki(path):
-            return path
-    return None
+from wiki_common import resolve_wiki
 
 
 def run_script(vault: Path, script: Path, *args: str) -> subprocess.CompletedProcess:
@@ -63,8 +41,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     vault = resolve_wiki(args.wiki)
     if vault is None:
         print(
-            "未找到知识库：请用 --wiki 指定，或设置环境变量 LLM_WIKI_PATH，"
-            "约定路径包括 ~/IdeaProjects/llm-wiki、~/Documents/Obsidian/wiki-kb、~/Documents/Obsidian",
+            "未找到知识库：请设置环境变量 LLM_WIKI_PATH、用 --wiki 指定，"
+            "或在 Obsidian 中打开过该库；也可从知识库目录内运行",
             file=sys.stderr,
         )
         return 2

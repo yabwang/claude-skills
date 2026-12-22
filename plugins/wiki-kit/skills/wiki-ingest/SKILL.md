@@ -19,15 +19,15 @@ description: 把原始材料摄入 llm-wiki 知识库：在 wiki/sources 建文�
 
 ## 1. 解析知识库路径
 
-优先级：`--wiki` > 环境变量 `LLM_WIKI_PATH` > 自动探测（`~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`，需存在 `wiki/` 目录）。
+优先级：`--wiki` > 环境变量 `LLM_WIKI_PATH` > 自动探测（当前目录向上、Obsidian vault 注册表、常见候选目录，需存在 `wiki/`）。
 
 ```bash
-VAULT="${LLM_WIKI_PATH:-$HOME/IdeaProjects/llm-wiki}"
-[ -d "$VAULT/wiki" ] || VAULT="$HOME/Documents/Obsidian/wiki-kb"
-[ -d "$VAULT/wiki" ] || VAULT="$HOME/Documents/Obsidian"
+VAULT="$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py")"
 ```
 
-无法定位时报告并停止，不要新建或猜测路径。
+- `${CLAUDE_PLUGIN_ROOT}` 不可用时，改用本技能所在插件目录的 `scripts/resolve_wiki.py`
+- 用户传入库路径时，加 `--wiki "<路径>"` 参数
+- 无法定位时报告并停止，不要新建或猜测路径
 
 ## 2. 阅读规则与原始材料
 

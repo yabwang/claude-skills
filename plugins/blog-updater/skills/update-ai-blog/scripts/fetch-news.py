@@ -29,6 +29,7 @@ WIKI_CANDIDATES = [
     Path.home() / "Documents" / "Obsidian" / "wiki-kb",
     Path.home() / "Documents" / "Obsidian",
 ]
+OBSIDIAN_REGISTRY = Path.home() / "Library" / "Application Support" / "obsidian" / "obsidian.json"
 
 LOG_HEADING_RE = re.compile(r"^##\s+(\d{4}-\d{2}-\d{2})\s*(.*)$")
 SUMMARY_RE = re.compile(r"^\*\*(结论|核心观点|核心发现|摘要|更新说明)\*\*[：:]\s*(.+)$")
@@ -43,6 +44,33 @@ SKIP_TOPIC_STEMS = {
 }
 
 
+def _is_wiki(path):
+    return (path / "wiki").is_dir() or (path / "log.md").is_file()
+
+
+def _obsidian_vaults():
+    try:
+        data = json.loads(OBSIDIAN_REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    vaults = []
+    for info in data.get("vaults", {}).values():
+        if not isinstance(info, dict) or not info.get("path"):
+            continue
+        path = Path(info["path"]).expanduser()
+        vaults.append((0 if info.get("open") else 1, path))
+    vaults.sort(key=lambda item: item[0])
+    return [path for _, path in vaults]
+
+
+def _cwd_vault():
+    current = Path.cwd().resolve()
+    for candidate in [current, *current.parents]:
+        if (candidate / "wiki").is_dir() and (candidate / ".obsidian").exists():
+            return candidate
+    return None
+
+
 def resolve_wiki(arg_value):
     if arg_value:
         path = Path(arg_value).expanduser()
@@ -51,14 +79,16 @@ def resolve_wiki(arg_value):
     if env_value:
         path = Path(env_value).expanduser()
         return path if _is_wiki(path) else None
+    cwd_vault = _cwd_vault()
+    if cwd_vault:
+        return cwd_vault
+    for path in _obsidian_vaults():
+        if _is_wiki(path):
+            return path
     for path in WIKI_CANDIDATES:
         if _is_wiki(path):
             return path
     return None
-
-
-def _is_wiki(path):
-    return (path / "log.md").is_file() or (path / "wiki").is_dir()
 
 
 def clean_text(text, limit=220):

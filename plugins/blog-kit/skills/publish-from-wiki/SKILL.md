@@ -29,7 +29,7 @@ description: 从本地 llm-wiki 知识库的主题笔记生成或刷新 wang-blo
      ```
 
      若 `${CLAUDE_PLUGIN_ROOT}` 不可用，改用本技能目录下的 `scripts/find_wiki_material.py`。
-   - 知识库路径优先级：`--wiki` > 环境变量 `LLM_WIKI_PATH` > 自动探测（`~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`）。
+   - 知识库路径优先级：`--wiki` > 环境变量 `LLM_WIKI_PATH` > 自动探测（当前目录向上查找 → Obsidian vault 注册表 → 常见候选目录 `~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`）。
    - 返回多个候选时，列出标题、日期与摘要让用户选择，不自行挑选；无匹配时报告并停止。
 
 2. 读取素材与仓库规则
