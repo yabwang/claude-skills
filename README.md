@@ -58,6 +58,16 @@ python3 plugins/blog-kit/scripts/kb_map.py --json --top 30
 
 映射文件 `kb-blog-map.json` 结构为 `{"updated": "YYYY-MM-DD", "mappings": [{"blog": "docs/ai/xxx.md", "wiki": ["NoteStem"]}]}`；报告中的候选匹配仅供确认，确认后手工写入映射文件。
 
+### wiki-kit
+
+llm-wiki 知识库的辅助命令与技能：
+
+- `/yabwang-skills:wiki-kit:wiki-lint` - 运行 `scripts/wiki_lint.py` 与 `build_index.py --check` 并汇总可修复项（只读）；脚本 `scripts/wiki_lint_runner.py`，支持 `--wiki`、`--top N`
+- `/yabwang-skills:wiki-kit:wiki-sync` - 通过 Obsidian Advanced URI 触发 Remotely Save 同步（含 dry-run）；不替代 Remotely Save 配置，不直接用 ossutil/rclone 操作 OSS
+- `wiki-ingest` 技能 - 把 `raw/` 材料摄入知识库：创建 `wiki/sources` 文献笔记与 `wiki/concepts`、`wiki/entities` 永久笔记，建立双向链接，运行 `build_index.py` 并追加 `log.md`；含内部信息的内容写入 `internal/` 而非 `wiki/`
+
+知识库路径优先级统一为：`--wiki <path>` > 环境变量 `LLM_WIKI_PATH` > 自动探测 `~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`。
+
 ## 目录结构
 
 ```

@@ -1,0 +1,7 @@
+{
+  "name": "wiki-kit",
+  "description": "llm-wiki 知识库辅助：摄入流程、健康检查与 Remotely Save 同步触发",
+  "author": {
+    "name": "yabwang"
+  }
+}
