@@ -1,6 +1,6 @@
 ---
 name: obsidian-sync
-description: 触发 Obsidian Remotely Save 同步（推/拉阿里云 OSS）。当用户要求「同步知识库 / sync obsidian / 推送到 OSS」，或刚往 Obsidian 库写完文档需要上传时使用。库路径通过 --wiki、LLM_WIKI_PATH 或自动探测解析，不写死绝对路径。
+description: 触发 Obsidian Remotely Save 同步（推/拉阿里云 OSS）。当用户要求「同步知识库 / sync obsidian / 推送到 OSS」，或刚往 Obsidian 库写完文档需要上传时使用。库路径通过 --wiki、OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）或自动探测解析，不写死绝对路径。
 ---
 
 # Obsidian Sync（Remotely Save）
@@ -9,7 +9,7 @@ description: 触发 Obsidian Remotely Save 同步（推/拉阿里云 OSS）。�
 
 ## 解析库路径
 
-优先级：`--wiki <path>` > 环境变量 `LLM_WIKI_PATH` > 当前目录向上查找 > Obsidian vault 注册表（macOS）> 常见候选目录。
+优先级：`--wiki <path>` > 环境变量 `OBSIDIAN_VAULT`（兼容 `LLM_WIKI_PATH`）> 当前目录向上查找 > Obsidian vault 注册表（macOS）> 常见候选目录。
 
 ```bash
 VAULT="$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py")"

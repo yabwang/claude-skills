@@ -5,7 +5,8 @@
 1. <wiki>/log.md 中日期在窗口期内的变更日志条目
 2. <wiki>/wiki/topics/*.md 中创建或更新日期在窗口期内的主题笔记
 
-知识库路径查找顺序：--wiki 参数 > 环境变量 LLM_WIKI_PATH > 约定候选路径。
+知识库路径查找顺序：--wiki 参数 > 环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）>
+当前目录向上查找 > Obsidian vault 注册表 > 约定候选路径。
 
 用法：
   python3 fetch-news.py --days 7
@@ -75,7 +76,7 @@ def resolve_wiki(arg_value):
     if arg_value:
         path = Path(arg_value).expanduser()
         return path if _is_wiki(path) else None
-    env_value = os.environ.get("LLM_WIKI_PATH")
+    env_value = os.environ.get("OBSIDIAN_VAULT") or os.environ.get("LLM_WIKI_PATH")
     if env_value:
         path = Path(env_value).expanduser()
         return path if _is_wiki(path) else None
@@ -307,7 +308,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="从本地 llm-wiki 知识库提取窗口期内的 AI 动态线索（不联网）"
     )
-    parser.add_argument("--wiki", help="知识库路径，也可用环境变量 LLM_WIKI_PATH 指定")
+    parser.add_argument("--wiki", help="知识库路径，也可用环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）指定")
     parser.add_argument("--days", type=int, default=7, help="时间窗口天数，默认 7")
     parser.add_argument("--since", help="起始日期 YYYY-MM-DD，优先级高于 --days")
     parser.add_argument("--topic", help="主题关键词，多个用逗号分隔")
@@ -329,7 +330,7 @@ def main(argv=None):
     wiki = resolve_wiki(args.wiki)
     if wiki is None:
         print(
-            "未找到知识库：请用 --wiki 指定，或设置环境变量 LLM_WIKI_PATH，"
+            "未找到知识库：请用 --wiki 指定，或设置环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH），"
             "约定路径包括 ~/IdeaProjects/llm-wiki、~/Documents/Obsidian/wiki-kb、~/Documents/Obsidian",
             file=sys.stderr,
         )

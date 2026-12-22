@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """wiki_lint_runner.py — 运行 llm-wiki 的 wiki_lint.py 与 build_index.py --check。
 
-知识库路径解析见 wiki_common.resolve_wiki（--wiki > LLM_WIKI_PATH > 当前目录
-向上查找 > Obsidian vault 注册表 > 候选目录）。
+知识库路径解析见 wiki_common.resolve_wiki（--wiki > OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）
+> 当前目录向上查找 > Obsidian vault 注册表 > 候选目录）。
 只读检查，不修改知识库文件。
 
 用法：
@@ -34,15 +34,15 @@ def run_script(vault: Path, script: Path, *args: str) -> subprocess.CompletedPro
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="运行 llm-wiki 知识库健康检查")
-    parser.add_argument("--wiki", help="知识库路径，也可用环境变量 LLM_WIKI_PATH 指定")
+    parser.add_argument("--wiki", help="知识库路径，也可用环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）指定")
     parser.add_argument("--top", type=int, default=20, help="传给 wiki_lint.py 的 --top，默认 20")
     args = parser.parse_args(argv)
 
     vault = resolve_wiki(args.wiki)
     if vault is None:
         print(
-            "未找到知识库：请设置环境变量 LLM_WIKI_PATH、用 --wiki 指定，"
-            "或在 Obsidian 中打开过该库；也可从知识库目录内运行",
+            "未找到知识库：请设置环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）、"
+            "用 --wiki 指定，或在 Obsidian 中打开过该库；也可从知识库目录内运行",
             file=sys.stderr,
         )
         return 2

@@ -2,7 +2,8 @@
 """find_wiki_material.py — 从本地 llm-wiki 知识库检索可用于博客发布的素材。
 
 检索范围：<wiki>/wiki/topics/*.md（主）与 <wiki>/wiki/concepts/*.md（辅）。
-知识库路径优先级：--wiki 参数 > 环境变量 LLM_WIKI_PATH > 约定候选路径。
+知识库路径优先级：--wiki 参数 > 环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）>
+当前目录向上查找 > Obsidian vault 注册表 > 约定候选路径。
 
 用法：
   python3 find_wiki_material.py 意图识别
@@ -66,7 +67,7 @@ def resolve_wiki(arg_value: Optional[str]) -> Optional[Path]:
     if arg_value:
         path = Path(arg_value).expanduser()
         return path if is_wiki(path) else None
-    env_value = os.environ.get("LLM_WIKI_PATH")
+    env_value = os.environ.get("OBSIDIAN_VAULT") or os.environ.get("LLM_WIKI_PATH")
     if env_value:
         path = Path(env_value).expanduser()
         return path if is_wiki(path) else None
@@ -216,7 +217,7 @@ def render(wiki: Path, query: str, topics: List[Dict[str, object]], concepts: Li
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="从本地 llm-wiki 知识库检索博客素材")
     parser.add_argument("query", nargs="*", help="主题文件名或关键词")
-    parser.add_argument("--wiki", help="知识库路径，也可用环境变量 LLM_WIKI_PATH 指定")
+    parser.add_argument("--wiki", help="知识库路径，也可用环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）指定")
     parser.add_argument("--limit", type=int, default=10, help="主题最多返回条数，默认 10")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     args = parser.parse_args(argv)
@@ -224,7 +225,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     wiki = resolve_wiki(args.wiki)
     if wiki is None:
         print(
-            "未找到知识库：请用 --wiki 指定，或设置环境变量 LLM_WIKI_PATH，"
+            "未找到知识库：请用 --wiki 指定，或设置环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH），"
             "约定路径包括 ~/IdeaProjects/llm-wiki、~/Documents/Obsidian/wiki-kb、~/Documents/Obsidian",
             file=sys.stderr,
         )

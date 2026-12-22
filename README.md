@@ -26,7 +26,7 @@
 
 - `/yabwang-skills:blog-updater:update-ai-blog` - 更新 AI 博客文章
 - `/yabwang-skills:blog-updater:update-latest` - 快速更新命令
-- 知识库路径：`--wiki <path>` > 环境变量 `LLM_WIKI_PATH` > 当前目录向上查找 > Obsidian vault 注册表（macOS）> 常见候选目录（`~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`）
+- 知识库路径：`--wiki <path>` > 环境变量 `OBSIDIAN_VAULT`（兼容 `LLM_WIKI_PATH`）> 当前目录向上查找 > Obsidian vault 注册表（macOS）> 常见候选目录（`~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`）
 - 辅助脚本：`skills/update-ai-blog/scripts/fetch-news.py`，读取 `<wiki>/log.md` 与 `<wiki>/wiki/topics/` 窗口期内的线索（`--days`、`--since`、`--topic`、`--json`）
 
 ### blog-kit
@@ -67,7 +67,7 @@ llm-wiki 知识库的辅助命令与技能：
 - `obsidian-sync` 技能 - 与 `wiki-sync` 共用同一同步流程（从全局 skill 迁入插件统一维护），库路径按环境变量或自动探测解析
 - `wiki-ingest` 技能 - 把 `raw/` 材料摄入知识库：创建 `wiki/sources` 文献笔记与 `wiki/concepts`、`wiki/entities` 永久笔记，建立双向链接，运行 `build_index.py` 并追加 `log.md`；含内部信息的内容写入 `internal/` 而非 `wiki/`
 
-知识库路径（各插件脚本统一）：`--wiki <path>` > 环境变量 `LLM_WIKI_PATH`（在每台机器的 `~/.claude/settings.json` 的 `env` 中配置）> 当前目录向上查找 > Obsidian vault 注册表（macOS `~/Library/Application Support/obsidian/obsidian.json`）> 常见候选目录。
+知识库路径（各插件脚本统一）：`--wiki <path>` > 环境变量 `OBSIDIAN_VAULT`（兼容 `LLM_WIKI_PATH`，在每台机器的 `~/.claude/settings.json` 的 `env` 中配置）> 当前目录向上查找 > Obsidian vault 注册表（macOS `~/Library/Application Support/obsidian/obsidian.json`）> 常见候选目录。
 
 ## 目录结构
 

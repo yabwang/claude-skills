@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """wiki_common.py — 解析 llm-wiki 知识库路径（供 wiki-kit 脚本共用）。
 
-解析顺序：--wiki 参数 > 环境变量 LLM_WIKI_PATH > 当前目录向上查找
-> Obsidian vault 注册表（macOS）> 常见候选目录。
+解析顺序：--wiki 参数 > 环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）>
+当前目录向上查找 > Obsidian vault 注册表（macOS）> 常见候选目录。
 """
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def resolve_wiki(arg_value: Optional[str] = None) -> Optional[Path]:
     if arg_value:
         path = Path(arg_value).expanduser()
         return path if is_wiki(path) else None
-    env_value = os.environ.get("LLM_WIKI_PATH")
+    env_value = os.environ.get("OBSIDIAN_VAULT") or os.environ.get("LLM_WIKI_PATH")
     if env_value:
         path = Path(env_value).expanduser()
         return path if is_wiki(path) else None

@@ -19,7 +19,7 @@ description: 把原始材料摄入 llm-wiki 知识库：在 wiki/sources 建文�
 
 ## 1. 解析知识库路径
 
-优先级：`--wiki` > 环境变量 `LLM_WIKI_PATH` > 自动探测（当前目录向上、Obsidian vault 注册表、常见候选目录，需存在 `wiki/`）。
+优先级：`--wiki` > 环境变量 `OBSIDIAN_VAULT`（兼容 `LLM_WIKI_PATH`）> 自动探测（当前目录向上、Obsidian vault 注册表、常见候选目录，需存在 `wiki/`）。
 
 ```bash
 VAULT="$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_wiki.py")"

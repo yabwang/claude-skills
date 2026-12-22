@@ -11,7 +11,7 @@ description: 基于本地 llm-wiki 知识库更新博客的 AI 最新进展文�
 
 1. 读取当前仓库 `CLAUDE.md` 的「AI 文章发布规则」与「博客写作流程」；仓库规则与本文冲突时以仓库规则为准。
 2. 确认目标文件（默认 `docs/ai/latest-developments.md`）、`docs/.vitepress/config.ts` 中的 `aiSidebar` 与 `docs/ai/index.md` 里的对应条目。
-3. 定位知识库路径：优先 `$ARGUMENTS` 中的 `--wiki <path>`，其次环境变量 `LLM_WIKI_PATH`，否则脚本按顺序自动探测（当前目录向上查找 → Obsidian vault 注册表 → 常见候选目录 `~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`）。
+3. 定位知识库路径：优先 `$ARGUMENTS` 中的 `--wiki <path>`，其次环境变量 `OBSIDIAN_VAULT`（兼容 `LLM_WIKI_PATH`），否则脚本按顺序自动探测（当前目录向上查找 → Obsidian vault 注册表 → 常见候选目录 `~/IdeaProjects/llm-wiki`、`~/Documents/Obsidian/wiki-kb`、`~/Documents/Obsidian`）。
 
 ## 工作流程
 

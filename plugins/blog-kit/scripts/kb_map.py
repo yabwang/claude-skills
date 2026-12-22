@@ -95,7 +95,7 @@ def resolve_wiki(arg_value: Optional[str]) -> Optional[Path]:
     if arg_value:
         path = Path(arg_value).expanduser()
         return path if is_wiki(path) else None
-    env_value = os.environ.get("LLM_WIKI_PATH")
+    env_value = os.environ.get("OBSIDIAN_VAULT") or os.environ.get("LLM_WIKI_PATH")
     if env_value:
         path = Path(env_value).expanduser()
         return path if is_wiki(path) else None
@@ -544,7 +544,7 @@ def render_markdown(report: Dict[str, object]) -> str:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="生成博客与知识库映射报告")
-    parser.add_argument("--wiki", help="llm-wiki 知识库路径，也可用环境变量 LLM_WIKI_PATH")
+    parser.add_argument("--wiki", help="llm-wiki 知识库路径，也可用环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH）")
     parser.add_argument("--blog", help="wang-blogs 仓库路径（默认当前 git 根）")
     parser.add_argument("--map-file", help="映射 JSON 路径（默认 <wiki>/projects/Blog/kb-blog-map.json）")
     parser.add_argument("--report-file", help="报告输出路径（配合 --write，默认 <wiki>/projects/Blog/博客知识库映射.md）")
@@ -560,7 +560,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     wiki_root = resolve_wiki(args.wiki)
     if wiki_root is None:
         print(
-            "未找到知识库：请用 --wiki 指定，或设置环境变量 LLM_WIKI_PATH，"
+            "未找到知识库：请用 --wiki 指定，或设置环境变量 OBSIDIAN_VAULT（兼容 LLM_WIKI_PATH），"
             "约定路径包括 ~/IdeaProjects/llm-wiki、~/Documents/Obsidian/wiki-kb、~/Documents/Obsidian",
             file=sys.stderr,
         )
