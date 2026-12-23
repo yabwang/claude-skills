@@ -1,0 +1,7 @@
+{
+  "name": "douyin-kit",
+  "description": "抖音收藏整理与视频口播转写：收藏夹分页拉取与 AI 关键词筛选、ego-browser 获取页面与媒体地址、ffmpeg + 本地 mlx-whisper 转写并生成 Markdown 笔记",
+  "author": {
+    "name": "yabwang"
+  }
+}

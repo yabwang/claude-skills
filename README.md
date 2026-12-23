@@ -69,6 +69,22 @@ llm-wiki 知识库的辅助命令与技能：
 
 知识库路径（各插件脚本统一）：`--wiki <path>` > 环境变量 `OBSIDIAN_VAULT`（兼容 `LLM_WIKI_PATH`，在每台机器的 `~/.claude/settings.json` 的 `env` 中配置）> 当前目录向上查找 > Obsidian vault 注册表（macOS `~/Library/Application Support/obsidian/obsidian.json`）> 常见候选目录。
 
+### douyin-kit
+
+抖音收藏整理与视频口播转写：
+
+- `/yabwang-skills:douyin-kit:douyin-favorites` - 分页拉取抖音收藏夹并生成 Markdown 清单；`--ai-only` 按 `config/douyin-kit.json` 的 AI 关键词筛选，脚本 `scripts/douyin_favorites.py`，默认输出 `<out-dir>/抖音收藏夹-<日期>.md`（`--out-dir` 默认 `douyin`）
+- `/yabwang-skills:douyin-kit:douyin-video-notes` - 把单条视频链接/ID 转为带时间戳口播逐字稿的 Markdown 笔记：ego-browser 经 CDP 捕获 `aweme/detail` 取元数据与媒体地址，ffmpeg 抽音频，本地 mlx-whisper 转写；脚本 `scripts/douyin_video_note.py`，默认输出 `douyin/videos/<标题>.md`
+- 依赖：`ego-browser`、`douyin-open-cli`（已登录）、`ffmpeg`、`mlx_whisper`（Python 3.11+，uv 工具安装）；模型默认 `mlx-community/whisper-large-v3-turbo`，命中 `~/.cache/huggingface/hub/models--mlx-community--whisper-large-v3-turbo` 时自动离线加载
+- 配置与模板：`config/douyin-kit.json`（页面标记、AI 关键词、术语校正表）、`templates/`（Markdown 模板）
+
+使用方式（在知识库仓库根目录）：
+
+```bash
+python3 plugins/douyin-kit/scripts/douyin_favorites.py --ai-only --out-dir douyin
+python3 plugins/douyin-kit/scripts/douyin_video_note.py "https://www.douyin.com/video/7710071435775140095" --out-dir douyin/videos
+```
+
 ## 目录结构
 
 ```
