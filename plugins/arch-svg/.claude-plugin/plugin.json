@@ -1,0 +1,7 @@
+{
+  "name": "arch-svg",
+  "description": "技术架构矢量图：根据文字描述生成自包含、通过校验的 SVG 架构图（内置 3 种配色风格）",
+  "author": {
+    "name": "yabwang"
+  }
+}

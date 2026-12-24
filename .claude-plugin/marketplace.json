@@ -42,6 +42,24 @@
       },
       "source": "./plugins/douyin-kit",
       "category": "productivity"
+    },
+    {
+      "name": "beautiful-article",
+      "description": "把任意素材编辑、设计成可离线打开和分享的单文件 HTML 网页长文（reacticle 组件协议、多主题与分阶段审阅流程）",
+      "author": {
+        "name": "yabwang"
+      },
+      "source": "./plugins/beautiful-article",
+      "category": "productivity"
+    },
+    {
+      "name": "arch-svg",
+      "description": "技术架构矢量图：根据文字描述生成自包含、通过校验的 SVG 架构图（内置 3 种配色风格）",
+      "author": {
+        "name": "yabwang"
+      },
+      "source": "./plugins/arch-svg",
+      "category": "productivity"
     }
   ]
 }

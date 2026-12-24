@@ -85,6 +85,28 @@ python3 plugins/douyin-kit/scripts/douyin_favorites.py --ai-only --out-dir douyi
 python3 plugins/douyin-kit/scripts/douyin_video_note.py "https://www.douyin.com/video/7710071435775140095" --out-dir douyin/videos
 ```
 
+### arch-svg
+
+技术架构矢量图：根据文字描述生成自包含、通过校验的 SVG 架构图，内置 3 种配色风格，只保留画图命令：
+
+- `/yabwang-skills:arch-svg:draw` - 根据架构描述生成 SVG 架构图；支持 `--style card-enterprise|editorial-ink|outline-blueprint`、`--layout layered|flow|grid|radial`、`--out <path>`、`--title <title>`；目标文件已存在时必须先确认覆盖
+- 规则资源：`styles/`（3 套配色与通用配色原理）、`elements/`（节点形状、连接线、布局与图例规范）、`agents/svg-validator.md`（只读语义校验子 Agent）
+- 确定性校验：`scripts/validate-svg.py` 完成 22 项检查，支持 `--only` 与 `--json`；所有提示文案位于 `resources/messages.json`
+- 依赖：Python 3（标准库）；`xmllint` 与 `qlmanage` 可选，`qlmanage` 缺失时视觉自审会明确报告未执行
+
+```bash
+python3 plugins/arch-svg/scripts/validate-svg.py architecture.svg
+python3 -m unittest discover -s plugins/arch-svg/tests
+```
+
+### beautiful-article
+
+把任意素材（URL、PDF、DOCX、Markdown、纯文本、截图或粘贴内容）编辑、设计成一篇可离线打开和分享的单文件 HTML 网页长文：
+
+- 技能入口：`skills/beautiful-article/SKILL.md`，按「素材 → 规划 → 确认 → 生成 → 终审 → 修复」流程推进，默认保留 100% 信息
+- 本插件是上游 `ConardLi/garden-skills` 中 `skills/beautiful-article` 的内嵌副本（版本 0.1.0，MIT，许可证见 `plugins/beautiful-article/LICENSE`），未做功能修改
+- 运行时通过 npm 安装最新 `reacticle`，需要本机具备 Node.js 与 npm
+
 ## 目录结构
 
 ```
@@ -93,18 +115,97 @@ claude-skills/
 │   └── marketplace.json
 ├── README.md
 └── plugins/
-    └── blog-updater/
+    ├── arch-svg/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   ├── README.md
+    │   ├── commands/
+    │   │   └── draw.md
+    │   ├── agents/
+    │   │   └── svg-validator.md
+    │   ├── styles/
+    │   │   ├── _principles.md
+    │   │   ├── card-enterprise.md
+    │   │   ├── editorial-ink.md
+    │   │   └── outline-blueprint.md
+    │   ├── elements/
+    │   │   ├── shapes.md
+    │   │   ├── connections.md
+    │   │   └── layout.md
+    │   ├── scripts/
+    │   │   └── validate-svg.py
+    │   ├── resources/
+    │   │   └── messages.json
+    │   ├── examples/
+    │   │   ├── scenarios.md
+    │   │   └── card-enterprise-architecture.svg
+    │   └── tests/
+    │       ├── test_validate_svg.py
+    │       ├── test_metadata.py
+    │       └── test_command_contracts.py
+    ├── beautiful-article/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   ├── LICENSE
+    │   ├── README.md
+    │   └── skills/
+    │       └── beautiful-article/
+    │           ├── SKILL.md
+    │           ├── manifest.json
+    │           ├── references/
+    │           ├── theme-profiles/
+    │           ├── scripts/
+    │           └── assets/
+    ├── blog-updater/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   ├── commands/
+    │   │   └── update-latest.md
+    │   └── skills/
+    │       └── update-ai-blog/
+    │           ├── SKILL.md
+    │           ├── references/
+    │           │   └── template.md
+    │           └── scripts/
+    │               └── fetch-news.py
+    ├── blog-kit/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   ├── commands/
+    │   │   ├── blog-kb-map.md
+    │   │   ├── blog-lint.md
+    │   │   └── publish-from-wiki.md
+    │   ├── scripts/
+    │   │   ├── blog_lint.py
+    │   │   └── kb_map.py
+    │   └── skills/
+    │       └── publish-from-wiki/
+    │           ├── SKILL.md
+    │           └── scripts/
+    │               └── find_wiki_material.py
+    ├── douyin-kit/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   ├── commands/
+    │   ├── config/
+    │   ├── scripts/
+    │   ├── skills/
+    │   └── templates/
+    └── wiki-kit/
         ├── .claude-plugin/
         │   └── plugin.json
-        ├── skills/
-        │   └── update-ai-blog/
-        │       ├── SKILL.md
-        │       ├── scripts/
-        │       │   └── fetch-news.py
-        │       └── references/
-        │           └── template.md
-        └── commands/
-            └── update-latest.md
+        ├── commands/
+        │   ├── wiki-lint.md
+        │   └── wiki-sync.md
+        ├── scripts/
+        │   ├── resolve_wiki.py
+        │   ├── wiki_common.py
+        │   └── wiki_lint_runner.py
+        └── skills/
+            ├── obsidian-sync/
+            │   └── SKILL.md
+            └── wiki-ingest/
+                └── SKILL.md
 ```
 
 ## 添加新 Skill
