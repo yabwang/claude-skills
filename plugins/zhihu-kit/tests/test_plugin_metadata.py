@@ -20,9 +20,11 @@ class PluginMetadataTest(unittest.TestCase):
         self.assertEqual("yabwang", manifest["author"]["name"])
 
     def test_marketplace_entry(self):
-        marketplace = json.loads(
-            (REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
-        )
+        marketplace_path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
+        if not marketplace_path.is_file():
+            # 安装缓存中只有插件目录，没有仓库级 marketplace.json
+            self.skipTest("marketplace.json is not present in the installed plugin cache")
+        marketplace = json.loads(marketplace_path.read_text(encoding="utf-8"))
         entries = {item["name"]: item for item in marketplace["plugins"]}
         self.assertIn("zhihu-kit", entries)
         self.assertEqual("./plugins/zhihu-kit", entries["zhihu-kit"]["source"])
