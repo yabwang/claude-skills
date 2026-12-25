@@ -60,6 +60,15 @@
       },
       "source": "./plugins/arch-svg",
       "category": "productivity"
+    },
+    {
+      "name": "zhihu-kit",
+      "description": "知乎文章发布辅助：按规范检查知乎版 Markdown、生成并校验 1200×800 封面、经确认后通过 ego-browser 发布或更新知乎文章并校验",
+      "author": {
+        "name": "yabwang"
+      },
+      "source": "./plugins/zhihu-kit",
+      "category": "productivity"
     }
   ]
 }

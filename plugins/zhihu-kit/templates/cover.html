@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<!--
+  知乎文章封面模板 · 画布 1200×800（3:2）
+  使用方式：
+  1. 复制本文件到 projects/Blog/assets/<slug>-cover.html，再替换全部占位符（本文件不得保留未替换令牌）。
+  2. 主题：给 body 设置 data-theme="blue"（默认）| "emerald" | "violet"。
+  3. 槽位：TITLE（页面标题）、BADGE、TITLE_LINE_1、TITLE_LINE_2、SUBTITLE、TAGLINE、CHIP_1、CHIP_2、CHIP_3。
+     - 需要高亮的标题词用 span.hl 包裹；副标题分隔符可用 span.sep；标语强调词可用 b 标签。
+     - 建议长度：BADGE ≤ 18 个汉字；标题两行、每行 ≤ 7 个汉字等效宽度（约 640px）；SUBTITLE ≤ 18 个汉字；TAGLINE ≤ 28 个汉字；每个 CHIP ≤ 5 个汉字、最多 3 个。
+     - CHIP 可少于 3 个：删除多余 chip 节点即可；不需要标签时删除整个 .chips。
+  4. 右侧视觉：默认是抽象的堆叠层装饰；可按文章主题替换 .visual__art 内的 SVG（保持约 340×380 视区），或删除 .visual__art。
+  5. 安全区：重要内容需位于 x 64–1136、y 90–710（上下各 90px），以兼容 3:2 预览与 16:9 信息流居中裁切。
+  6. 渲染：用 ego-browser 设置视口 1200×800 后加载本页，等待字体就绪，调用 window.__coverCheck() 确认 ok=true，再截图保存 PNG。
+  7. 配色：正文只用主题变量，不新增硬编码颜色；封面不使用 emoji。
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 800px; overflow: hidden; }
+  body {
+    position: relative;
+    color: var(--text);
+    background: var(--bg-1);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  }
+  body[data-theme="blue"] {
+    --bg-1: #071426; --bg-2: #0B1F3A; --bg-3: #0F2A56;
+    --glow-1: rgba(37, 99, 235, 0.38); --glow-2: rgba(34, 211, 238, 0.12);
+    --grid: rgba(147, 197, 253, 0.055);
+    --ring-1: rgba(147, 197, 253, 0.10); --ring-2: rgba(147, 197, 253, 0.16);
+    --text: #F8FAFC; --muted: #94A3B8; --muted-strong: #CBD5E1; --soft: #BFDBFE;
+    --highlight: #93C5FD; --accent: #60A5FA; --accent-2: #22D3EE;
+    --badge-border: rgba(147, 197, 253, 0.38); --badge-bg: rgba(37, 99, 235, 0.18); --dot: #38BDF8;
+    --chip-bg: rgba(9, 20, 40, 0.66); --chip-border: rgba(148, 163, 184, 0.26); --chip-text: #E2E8F0;
+    --art-light: #93C5FD; --art-mid: #60A5FA; --art-deep: #22D3EE;
+    --art-fill-top: rgba(37, 99, 235, 0.32); --art-fill-bottom: rgba(11, 31, 58, 0.10);
+  }
+  body[data-theme="emerald"] {
+    --bg-1: #031A16; --bg-2: #052E2B; --bg-3: #064E3B;
+    --glow-1: rgba(16, 185, 129, 0.32); --glow-2: rgba(163, 230, 53, 0.10);
+    --grid: rgba(167, 243, 208, 0.055);
+    --ring-1: rgba(167, 243, 208, 0.10); --ring-2: rgba(167, 243, 208, 0.16);
+    --text: #F0FDF4; --muted: #94B8AE; --muted-strong: #D1FAE5; --soft: #A7F3D0;
+    --highlight: #A7F3D0; --accent: #34D399; --accent-2: #2DD4BF;
+    --badge-border: rgba(167, 243, 208, 0.38); --badge-bg: rgba(16, 185, 129, 0.18); --dot: #34D399;
+    --chip-bg: rgba(4, 28, 24, 0.66); --chip-border: rgba(148, 163, 184, 0.26); --chip-text: #E2E8F0;
+    --art-light: #A7F3D0; --art-mid: #34D399; --art-deep: #2DD4BF;
+    --art-fill-top: rgba(16, 185, 129, 0.32); --art-fill-bottom: rgba(5, 46, 43, 0.10);
+  }
+  body[data-theme="violet"] {
+    --bg-1: #130A2B; --bg-2: #1E1145; --bg-3: #3B1D7A;
+    --glow-1: rgba(124, 58, 237, 0.38); --glow-2: rgba(34, 211, 238, 0.12);
+    --grid: rgba(196, 181, 253, 0.055);
+    --ring-1: rgba(196, 181, 253, 0.10); --ring-2: rgba(196, 181, 253, 0.16);
+    --text: #FAF5FF; --muted: #A9A3C2; --muted-strong: #E9D5FF; --soft: #DDD6FE;
+    --highlight: #DDD6FE; --accent: #A78BFA; --accent-2: #22D3EE;
+    --badge-border: rgba(196, 181, 253, 0.38); --badge-bg: rgba(124, 58, 237, 0.22); --dot: #C4B5FD;
+    --chip-bg: rgba(15, 8, 36, 0.66); --chip-border: rgba(148, 163, 184, 0.26); --chip-text: #EDE9FE;
+    --art-light: #DDD6FE; --art-mid: #A78BFA; --art-deep: #22D3EE;
+    --art-fill-top: rgba(124, 58, 237, 0.32); --art-fill-bottom: rgba(30, 17, 69, 0.10);
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(600px 480px at 82% 42%, var(--glow-1), transparent 66%),
+      radial-gradient(520px 420px at 64% 96%, var(--glow-2), transparent 72%),
+      linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 48%, var(--bg-3) 100%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.18));
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.18));
+  }
+  .ring { position: absolute; border-radius: 50%; pointer-events: none; }
+  .ring.r1 { width: 600px; height: 600px; right: -110px; top: 100px; border: 1px solid var(--ring-1); }
+  .ring.r2 { width: 430px; height: 430px; right: 64px; top: 184px; border: 1px solid var(--ring-2); }
+  .content { position: absolute; left: 76px; top: 112px; width: 640px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 18px; border-radius: 999px;
+    border: 1px solid var(--badge-border);
+    background: var(--badge-bg);
+    color: var(--soft); font-size: 21px; font-weight: 600; letter-spacing: 1.4px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 12px var(--dot); }
+  h1 {
+    margin-top: 40px;
+    font-size: 82px; line-height: 1.24; font-weight: 800; letter-spacing: -1.5px;
+    text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35);
+  }
+  h1 .hl { color: var(--highlight); }
+  .subtitle {
+    margin-top: 26px;
+    font-size: 30px; font-weight: 500; color: var(--muted-strong); letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .subtitle .sep { color: var(--accent); padding: 0 6px; }
+  .divider {
+    width: 78px; height: 5px; border-radius: 3px; margin-top: 28px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .tagline {
+    position: absolute; left: 76px; bottom: 96px; max-width: 960px;
+    font-size: 24px; color: var(--muted); letter-spacing: 0.6px; white-space: nowrap;
+  }
+  .tagline b { color: #E2E8F0; font-weight: 600; }
+  .visual {
+    position: absolute; right: 64px; top: 122px; width: 400px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .visual__art { position: relative; width: 340px; height: 380px; }
+  .visual__art::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 320px; height: 320px;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, var(--glow-1), transparent 70%);
+  }
+  .visual__art svg { position: relative; display: block; width: 340px; height: 380px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; max-width: 400px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 13px; border-radius: 999px;
+    background: var(--chip-bg); border: 1px solid var(--chip-border);
+    color: var(--chip-text); font-size: 18px; font-weight: 500; white-space: nowrap;
+  }
+  .chip .cdot { width: 8px; height: 8px; border-radius: 50%; }
+  .chip.green .cdot { background: #34D399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.8); }
+  .chip.amber .cdot { background: #FBBF24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.8); }
+  .chip.red .cdot { background: #F87171; box-shadow: 0 0 10px rgba(248, 113, 113, 0.8); }
+</style>
+</head>
+<body data-theme="blue">
+  <div class="bg"></div>
+  <div class="grid"></div>
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+
+  <div class="content" data-safe data-fit data-slot="content">
+    <div class="badge" data-fit data-slot="badge"><span class="dot"></span>{{BADGE}}</div>
+    <h1 data-fit data-slot="title">{{TITLE_LINE_1}}<br>{{TITLE_LINE_2}}</h1>
+    <div class="subtitle" data-fit data-slot="subtitle">{{SUBTITLE}}</div>
+    <div class="divider"></div>
+  </div>
+
+  <div class="tagline" data-safe data-fit data-slot="tagline">{{TAGLINE}}</div>
+
+  <div class="visual" data-safe data-fit data-slot="visual">
+    <div class="visual__art" aria-hidden="true">
+      <svg viewBox="0 0 340 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cv-stroke" x1="20" y1="60" x2="320" y2="330" gradientUnits="userSpaceOnUse">
+            <stop offset="0" style="stop-color: var(--art-light)"/>
+            <stop offset="0.55" style="stop-color: var(--art-mid)"/>
+            <stop offset="1" style="stop-color: var(--art-deep)"/>
+          </linearGradient>
+          <linearGradient id="cv-fill" x1="170" y1="70" x2="170" y2="320" gradientUnits="userSpaceOnUse">
+            <stop offset="0" style="stop-color: var(--art-mid); stop-opacity: 0.30"/>
+            <stop offset="1" style="stop-color: var(--art-mid); stop-opacity: 0.06"/>
+          </linearGradient>
+          <filter id="cv-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx="170" cy="190" r="158" stroke="var(--ring-2)" stroke-width="1.5"/>
+        <circle cx="170" cy="190" r="112" stroke="var(--ring-1)" stroke-width="1.5" stroke-dasharray="4 10"/>
+        <rect x="72" y="78" width="196" height="64" rx="16" fill="url(#cv-fill)" stroke="url(#cv-stroke)" stroke-width="3"/>
+        <rect x="52" y="160" width="236" height="64" rx="16" fill="url(#cv-fill)" stroke="url(#cv-stroke)" stroke-width="3"/>
+        <rect x="32" y="242" width="276" height="64" rx="16" fill="url(#cv-fill)" stroke="url(#cv-stroke)" stroke-width="3"/>
+        <circle cx="100" cy="110" r="7" fill="var(--art-deep)" filter="url(#cv-glow)"/>
+        <circle cx="80" cy="192" r="7" fill="var(--art-deep)" filter="url(#cv-glow)"/>
+        <circle cx="60" cy="274" r="7" fill="var(--art-deep)" filter="url(#cv-glow)"/>
+        <rect x="122" y="100" width="104" height="8" rx="4" fill="var(--text)" opacity="0.62"/>
+        <rect x="122" y="116" width="64" height="6" rx="3" fill="var(--text)" opacity="0.28"/>
+        <rect x="102" y="182" width="132" height="8" rx="4" fill="var(--text)" opacity="0.62"/>
+        <rect x="102" y="198" width="82" height="6" rx="3" fill="var(--text)" opacity="0.28"/>
+        <rect x="82" y="264" width="168" height="8" rx="4" fill="var(--text)" opacity="0.62"/>
+        <rect x="82" y="280" width="112" height="6" rx="3" fill="var(--text)" opacity="0.28"/>
+      </svg>
+    </div>
+    <div class="chips" data-fit data-slot="chips">
+      <div class="chip green"><span class="cdot"></span>{{CHIP_1}}</div>
+      <div class="chip amber"><span class="cdot"></span>{{CHIP_2}}</div>
+      <div class="chip red"><span class="cdot"></span>{{CHIP_3}}</div>
+    </div>
+  </div>
+
+<script>
+  window.__coverCheck = function () {
+    var W = 1200, H = 800;
+    var SAFE = { left: 64, top: 90, right: 1136, bottom: 710 };
+    var rectOf = function (el) {
+      var r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    };
+    var describe = function (el) {
+      return el.getAttribute('data-slot') || el.className || el.tagName.toLowerCase();
+    };
+    var safeEls = Array.prototype.slice.call(document.querySelectorAll('[data-safe]'));
+    var safeViolations = [];
+    safeEls.forEach(function (el) {
+      var r = rectOf(el);
+      if (r.left < SAFE.left - 0.5 || r.right > SAFE.right + 0.5 || r.top < SAFE.top - 0.5 || r.bottom > SAFE.bottom + 0.5) {
+        safeViolations.push({ element: describe(el), rect: r });
+      }
+    });
+    var fitViolations = [];
+    // 只检查横向溢出；字体行盒的纵向 ink overflow 会误报，纵向由安全区与重叠检查覆盖
+    Array.prototype.slice.call(document.querySelectorAll('[data-fit]')).forEach(function (el) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        fitViolations.push({
+          element: describe(el),
+          scrollWidth: el.scrollWidth, clientWidth: el.clientWidth
+        });
+      }
+    });
+    var overlapViolations = [];
+    for (var i = 0; i < safeEls.length; i += 1) {
+      for (var j = i + 1; j < safeEls.length; j += 1) {
+        var a = rectOf(safeEls[i]);
+        var b = rectOf(safeEls[j]);
+        var ix = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        var iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ix > 4 && iy > 4) {
+          overlapViolations.push({ a: describe(safeEls[i]), b: describe(safeEls[j]), width: ix, height: iy });
+        }
+      }
+    }
+    var visibleText = document.body.innerText + ' ' + document.title;
+    var unresolvedTokens = (visibleText.match(/\{\{[A-Z0-9_]+\}\}/g) || []).slice(0, 8);
+    var viewport = { width: window.innerWidth, height: window.innerHeight };
+    var viewportOk = viewport.width === W && viewport.height === H;
+    var ok = viewportOk && !safeViolations.length && !fitViolations.length && !overlapViolations.length && !unresolvedTokens.length;
+    return {
+      ok: ok,
+      viewport: viewport,
+      viewportOk: viewportOk,
+      safeArea: SAFE,
+      safeViolations: safeViolations,
+      fitViolations: fitViolations,
+      overlapViolations: overlapViolations,
+      unresolvedTokens: unresolvedTokens
+    };
+  };
+</script>
+</body>
+</html>

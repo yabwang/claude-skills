@@ -107,6 +107,22 @@ python3 -m unittest discover -s plugins/arch-svg/tests
 - 本插件是上游 `ConardLi/garden-skills` 中 `skills/beautiful-article` 的内嵌副本（版本 0.1.0，MIT，许可证见 `plugins/beautiful-article/LICENSE`），未做功能修改
 - 运行时通过 npm 安装最新 `reacticle`，需要本机具备 Node.js 与 npm
 
+### zhihu-kit
+
+知乎文章发布辅助：
+
+- `/yabwang-skills:zhihu-kit:zhihu-lint` - 检查知乎版 Markdown 是否符合知乎发布规范（结构、导读表格、编号章节、图注、链接边界与去 AI 化文风）；脚本 `scripts/zhihu_lint.py`
+- `/yabwang-skills:zhihu-kit:zhihu-cover` - 用参数化 `templates/cover.html` 生成 1200×800 封面，ego-browser 渲染前调用 `window.__coverCheck()` 检查安全区、溢出与重叠，再用 `scripts/check_cover.py` 校验 PNG 尺寸与占位符
+- `/yabwang-skills:zhihu-kit:zhihu-publish` - 从博客文章或本地草稿适配知乎版，运行 lint，可选配图与封面，经用户明确确认后通过 ego-browser 发布或更新文章、上传封面并校验公开页
+- 规则、关键词与中文提示文案集中于 `config/zhihu-kit.json`；封面模板与检查脚本位于 `plugins/zhihu-kit/`
+- 依赖：Python 3（标准库）；浏览器操作依赖 `ego-browser`；正文配图可选 `arch-svg` 与 `rsvg-convert`
+
+```bash
+python3 plugins/zhihu-kit/scripts/zhihu_lint.py projects/Blog/example-zhihu.md
+python3 plugins/zhihu-kit/scripts/check_cover.py projects/Blog/assets/example-cover.png --html projects/Blog/assets/example-cover.html
+python3 -m unittest discover -s plugins/zhihu-kit/tests
+```
+
 ## 目录结构
 
 ```
@@ -191,6 +207,15 @@ claude-skills/
     │   ├── scripts/
     │   ├── skills/
     │   └── templates/
+    ├── zhihu-kit/
+    │   ├── .claude-plugin/
+    │   │   └── plugin.json
+    │   ├── commands/
+    │   ├── config/
+    │   ├── scripts/
+    │   ├── skills/
+    │   ├── templates/
+    │   └── tests/
     └── wiki-kit/
         ├── .claude-plugin/
         │   └── plugin.json
